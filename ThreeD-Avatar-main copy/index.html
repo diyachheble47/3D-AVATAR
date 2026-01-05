@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Seren – Deepgram + Real Lip-Sync</title>
+
+  <style>
+    body, html { width:100%; height:100%; margin:auto; position:relative; background:#202020; color:white; overflow:hidden; max-width:800px; }
+    #avatar { display:block; width:100%; height:100%; }
+    #controls { position:absolute; top:10px; left:10px; right:10px; height:50px; }
+    #text { position:absolute; width:calc(100% - 110px); height:100%; top:0; left:0; bottom:0; right:110px; font-family:Arial; font-size:20px; padding:8px; box-sizing:border-box; border-radius:6px; border:none; background:#333; color:white; }
+    #speak { display:block; position:absolute; top:0; bottom:0; right:0; height:100%; width:100px; font-family:Arial; font-size:20px; background:#0066ff; color:white; border:none; cursor:pointer; border-radius:6px; }
+    #speak:disabled { background:#444; cursor:not-allowed; }
+    #loading { position:absolute; bottom:10px; left:10px; right:10px; height:50px; font-family:Arial; font-size:20px; text-align:center; }
+
+    #animation-controls {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 15px;
+  z-index: 100;
+}
+
+.anim-btn {
+  color: white;
+  padding: 12px 20px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s;
+  font-family: Arial;
+}
+
+.anim-btn:hover {
+  border-color: rgba(255,255,255,0.8);
+  transform: scale(1.05);
+}
+
+.anim-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+
+
+  </style>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js/+esm",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+      "talkinghead": "https://cdn.jsdelivr.net/gh/met4citizen/TalkingHead@1.7/modules/talkinghead.mjs"
+    }
+  }
+  </script>
+
+  <script type="module">
+    import { TalkingHead } from "talkinghead";
+
+    let head;
+    let audioResumed = false;
+
+    document.addEventListener('DOMContentLoaded', async function() {
+      console.log("[INIT] Starting...");
+
+      const nodeAvatar = document.getElementById('avatar');
+      const nodeLoading = document.getElementById('loading');
+      const nodeText = document.getElementById('text');
+      const nodeSpeak = document.getElementById('speak');
+
+      console.log("[INIT] Creating TalkingHead...");
+      head = new TalkingHead(nodeAvatar, {
+        lipsyncModules: ["en"],
+        cameraView: "upper"
+      });
+
+      // Resume AudioContext on first click (fixes warning)
+      document.body.addEventListener('click', () => {
+        if (!audioResumed && head.audioCtx?.state === 'suspended') {
+          console.log("[AUDIO] Resuming AudioContext...");
+          head.audioCtx.resume().then(() => {
+            audioResumed = true;
+            console.log("[AUDIO] AudioContext is now RUNNING!");
+          }).catch(err => console.error("[AUDIO] Resume failed:", err));
+        }
+      }, { once: true });
+
+      // Load avatar
+      console.log("[INIT] Loading avatar...");
+      nodeLoading.textContent = "Loading...";
+      try {
+        await head.showAvatar({
+          url: 'https://models.readyplayer.me/64bfa15f0e72c63d7c3934a6.glb?morphTargets=ARKit,Oculus+Visemes,mouthOpen,mouthSmile,eyesClosed,eyesLookUp,eyesLookDown&textureSizeLimit=1024&textureFormat=png',
+        //   url: '/public/models/sprite.glb',
+          body: 'F',
+          avatarMood: 'neutral',
+          lipsyncLang: 'en'
+        }, (ev) => {
+          if (ev.lengthComputable) {
+            const val = Math.min(100, Math.round(ev.loaded / ev.total * 100));
+            nodeLoading.textContent = "Loading " + val + "%";
+          }
+        });
+        nodeLoading.style.display = 'none';
+        console.log("[INIT] Avatar loaded! Starting idle animations...");
+        head.start(); // Breathing, blinking, small movements forever
+
+        // Animation functions
+
+window.playShyRight = function () {
+  head.animQueue.push(head.animFactory({
+    name: 'cute-lean-left',
+    dt: [1600, 1600],
+    vs: {
+      // BODY + SHOULDERS LEAN (this is the key)
+      bodyRotateZ: [0.18, 0.18],   // 👈 slow left body slant
+      headRotateZ: [0.28, 0.28],   // head leans a bit more than body
+      headRotateX: [0.05, 0.05],   // relaxed, not stiff
+      headRotateY: [0.08, 0.08],   // slight turn adds cuteness
+
+      // Soft shy face
+      mouthSmile: [0.35, 0.5],
+      browInnerUp: [0.35, 0.35],
+      eyeSquintLeft: [0.25, 0.25],
+      eyeSquintRight: [0.25, 0.25],
+
+      // IMPORTANT: eyes open (cute, not scary)
+      eyesClosed: [0, 0]
+    }
+  }));
+
+  // gentle eye contact
+  head.lookAtCamera(1000);
+};
+
+
+
+window.playWave = function() {
+  head.playGesture('handup', 3, false, 1000);
+  head.lookAtCamera(500);
+};
+
+window.playNod = function() {
+  head.animQueue.push(head.animFactory({
+    name: 'nod-head',
+    dt: [300, 300, 300, 300],
+    vs: {
+      headRotateX: [0.15, -0.05, 0.15, 0],
+      eyesRotateY: [0.1, -0.1, 0.1, 0]
+    }
+  }));
+  head.lookAtCamera(500);
+};
+
+window.playThumbsUp = function() {
+  head.playGesture('thumbup', 3, false, 1000);
+  head.lookAtCamera(500);
+};
+
+window.playThinking = function() {
+  head.animQueue.push(head.animFactory({
+    name: 'thinking',
+    dt: [500, 1500, 500],
+    vs: {
+      headRotateZ: [0.1, 0.1, 0],
+      headRotateY: [0.15, 0.15, 0],
+      browDownLeft: [0.6, 0.6, 0],
+      eyeSquintLeft: [0.4, 0.4, 0],
+      gesture: [['index', 2, false], null]
+    }
+  }));
+  head.lookAtCamera(500);
+};
+
+window.playNamaste = function() {
+  head.playGesture('namaste', 3, false, 1000);
+  head.lookAtCamera(500);
+};
+
+window.playCelebrate = function() {
+  head.animQueue.push(head.animFactory({
+    name: 'celebrate',
+    dt: [300, 200, 300, 200, 300],
+    vs: {
+      headRotateZ: [-0.1, 0.1, -0.1, 0.1, 0],
+      browInnerUp: [0.8, 0.8, 0.8, 0.8, 0],
+      mouthSmile: [1, 1, 1, 1, 0],
+      eyeSquintLeft: [0.7, 0.7, 0.7, 0.7, 0],
+      eyeSquintRight: [0.7, 0.7, 0.7, 0.7, 0]
+    }
+  }));
+  head.lookAtCamera(500);
+};
+
+
+      } catch (error) {
+        console.error("[ERROR] Avatar load failed:", error);
+        nodeLoading.textContent = error.toString();
+      }
+
+      // Speak button with Deepgram + real lip-sync
+      nodeSpeak.addEventListener('click', async function() {
+        const text = nodeText.value.trim();
+        if (!text) return;
+
+        console.log("[SPEAK] Button clicked. Text:", text);
+
+        nodeSpeak.disabled = true;
+        nodeSpeak.value = "Speaking...";
+        nodeLoading.textContent = "Generating voice...";
+        nodeLoading.style.display = 'block';
+
+        try {
+          const DEEPGRAM_KEY = "0d78155ae08ce66fa32dcef7c2bb0cf519b8c670";
+
+          console.log("[TTS] Calling Deepgram TTS...");
+          const ttsRes = await fetch("https://api.deepgram.com/v1/speak?model=aura-asteria-en", {
+            method: "POST",
+            headers: {
+              "Authorization": `Token ${DEEPGRAM_KEY}`,
+              "Content-Type": "application/json",
+              "Accept": "audio/mpeg"
+            },
+            body: JSON.stringify({ text })
+          });
+
+          if (!ttsRes.ok) {
+            throw new Error(`TTS failed: ${ttsRes.status} - ${ttsRes.statusText}`);
+          }
+
+          const arrayBuffer = await ttsRes.arrayBuffer();
+          console.log("[TTS] Audio received. Size:", arrayBuffer.byteLength, "bytes");
+
+          // Decode for Web Audio (needed for speakAudio)
+          console.log("[AUDIO] Decoding audio buffer...");
+          const audioBuffer = await head.audioCtx.decodeAudioData(arrayBuffer);
+
+          // Fake timings for reliable lip-sync (since STT can be slow/unreliable)
+          const durationMs = audioBuffer.duration * 1000;
+          const fakeWords = text.split(' ');
+          const fakeTimings = {
+            audio: audioBuffer,
+            words: fakeWords,
+            wtimes: [],
+            wdurations: []
+          };
+
+          // Approximate even spacing for words
+          const step = durationMs / fakeWords.length;
+          let time = 0;
+          fakeWords.forEach(() => {
+            fakeTimings.wtimes.push(time);
+            fakeTimings.wdurations.push(step);
+            time += step;
+          });
+
+          console.log("[LIP] Using fake timings for lip-sync. Words:", fakeWords.length);
+
+          // Play with lip-sync
+          console.log("[SPEAK] Starting playback with lip-sync...");
+          head.speakAudio(fakeTimings, null, (word) => {
+            console.log("[WORD]", word);
+          });
+
+          nodeLoading.style.display = 'none';
+          nodeSpeak.value = "Speak";
+          nodeSpeak.disabled = false;
+
+        } catch (err) {
+          console.error("[ERROR] Speech failed:", err);
+          alert("Voice failed: " + err.message);
+          nodeSpeak.disabled = false;
+          nodeSpeak.value = "Speak";
+          nodeLoading.style.display = 'none';
+        }
+      });
+    });
+  </script>
+</head>
+
+<body>
+  <div id="avatar"></div>
+  <div id="controls">
+    <input id="text" type="text" value="Hi there. How are you? I'm fine." />
+    <input id="speak" type="button" value="Speak" />
+  </div>
+  <div id="loading"></div>
+  <div id="animation-controls">
+  <button class="anim-btn" onclick="playShyRight()">😊 Shy</button>
+
+
+  <button class="anim-btn" onclick="playWave()">👋 Wave</button>
+  <button class="anim-btn" onclick="playNod()">🙂 Nod</button>
+  <button class="anim-btn" onclick="playThumbsUp()">👍 Thumbs Up</button>
+  <button class="anim-btn" onclick="playThinking()">🤔 Thinking</button>
+  <button class="anim-btn" onclick="playNamaste()">🙏 Namaste</button>
+  <button class="anim-btn" onclick="playCelebrate()">🎉 Celebrate</button>
+</div>
+</body>
+</html>
