@@ -1,0 +1,40 @@
+{
+  "name": "talkinghead",
+  "version": "1.0.0",
+  "description": "",
+  "main": "src/TalkingHead/build/index.js",
+  "scripts": {
+    "build-all": "rollup -c && npm pack",
+    "build": "rollup -c --package=TalkingHead && mkdir -p src/TalkingHead/build/assets && cp public/models/*.glb src/TalkingHead/build/assets/",
+
+    "clean": "run() { cd src/$1 && rimraf build; }; run",
+    "version-and-publish": "run() { yarn clean $1 && yarn build $1 && version=$(cd src/$1 && npm version --no-git-tag-version $2) && (cd src/$1 && npm publish --registry=https://npm.pkg.github.com/) && git add src/$1 && git commit -m \"$1 - $version\" && git push; }; run",
+    "patch": "run() { yarn version-and-publish $1 patch; }; run",
+    "minor": "run() { yarn version-and-publish $1 minor; }; run",
+    "major": "run() { yarn version-and-publish $1 major; }; run"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "lodash": "^4.17.21",
+    "three": "^0.168.0",
+    "yarn": "^1.22.17"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.16.0",
+    "@babel/plugin-proposal-nullish-coalescing-operator": "^7.16.0",
+    "@babel/preset-react": "^7.16.0",
+    "@rollup/plugin-babel": "^5.3.0",
+    "@rollup/plugin-commonjs": "^21.1.0",
+    "@rollup/plugin-json": "^4.1.0",
+    "@rollup/plugin-node-resolve": "^13.3.0",
+    "@rollup/plugin-url": "^6.1.0",
+    "babel-loader": "^8.2.3",
+    "rimraf": "^3.0.2",
+    "rollup": "^2.79.2",
+    "rollup-plugin-copy": "^3.5.0",
+    "rollup-plugin-copy-assets": "^2.0.3",
+    "rollup-plugin-peer-deps-external": "^2.2.4",
+    "rollup-plugin-postcss": "^4.0.2"
+  }
+}
