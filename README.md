@@ -67,6 +67,7 @@ npx rollup -c
 
 This generates the build output inside `src/TalkingHead/build`.
 
+```
 ### Serve the application
 
 ```
