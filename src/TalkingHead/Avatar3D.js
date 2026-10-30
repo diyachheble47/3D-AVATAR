@@ -112,7 +112,7 @@ export class AvatarAssistant {
                     this.hideListeningCloud();
                 }, 2000);
 
-                const text = await this.callGPT4o(this.transcript);
+                const text = await this.generateReply(this.transcript);
                 if (text != null) {
                     this.speakText(text);
                 }
@@ -177,7 +177,8 @@ export class AvatarAssistant {
         this.cloudElement = null;
     }
 
-    async callGPT4o(prompt) {
+    // Placeholder reply generator — no real LLM/backend wired up yet, just canned responses.
+    async generateReply(prompt) {
         let fakeResponse = "Hello! You said: " + prompt + ". I'm talking directly with Deepgram now! 🎤";
         
         if (prompt.toLowerCase().includes("hello")) {

@@ -14,40 +14,39 @@
     #speak:disabled { background:#444; cursor:not-allowed; }
     #loading { position:absolute; bottom:10px; left:10px; right:10px; height:50px; font-family:Arial; font-size:20px; text-align:center; }
 
+    /* Animation controls styling — unused while the animation buttons below are disabled.
     #animation-controls {
-  position: absolute;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 15px;
-  z-index: 100;
-}
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 15px;
+      z-index: 100;
+    }
 
-.anim-btn {
-  color: white;
-  padding: 12px 20px;
-  border: 2px solid rgba(255,255,255,0.3);
-  border-radius: 8px;
-  background: none;
-  cursor: pointer;
-  font-size: 14px;
-  transition: all 0.2s;
-  font-family: Arial;
-}
+    .anim-btn {
+      color: white;
+      padding: 12px 20px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 8px;
+      background: none;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s;
+      font-family: Arial;
+    }
 
-.anim-btn:hover {
-  border-color: rgba(255,255,255,0.8);
-  transform: scale(1.05);
-}
+    .anim-btn:hover {
+      border-color: rgba(255,255,255,0.8);
+      transform: scale(1.05);
+    }
 
-.anim-btn:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
-}
-
-
-
+    .anim-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+    */
   </style>
 
   <script type="importmap">
@@ -92,7 +91,6 @@
       try {
         await head.showAvatar({
           url: 'https://models.readyplayer.me/64bfa15f0e72c63d7c3934a6.glb?morphTargets=ARKit,Oculus+Visemes,mouthOpen,mouthSmile,eyesClosed,eyesLookUp,eyesLookDown&textureSizeLimit=1024&textureFormat=png',
-        //   url: '/public/models/sprite.glb',
           body: 'F',
           avatarMood: 'neutral',
           lipsyncLang: 'en'
@@ -105,93 +103,91 @@
         nodeLoading.style.display = 'none';
         head.start(); // Breathing, blinking, small movements forever
 
-        // Animation functions
+        // Animation functions — disabled for now, kept for reference.
+        /*
+        window.playShyRight = function () {
+          head.animQueue.push(head.animFactory({
+            name: 'cute-lean-left',
+            dt: [1600, 1600],
+            vs: {
+              // BODY + SHOULDERS LEAN (this is the key)
+              bodyRotateZ: [0.18, 0.18],   // 👈 slow left body slant
+              headRotateZ: [0.28, 0.28],   // head leans a bit more than body
+              headRotateX: [0.05, 0.05],   // relaxed, not stiff
+              headRotateY: [0.08, 0.08],   // slight turn adds cuteness
 
-window.playShyRight = function () {
-  head.animQueue.push(head.animFactory({
-    name: 'cute-lean-left',
-    dt: [1600, 1600],
-    vs: {
-      // BODY + SHOULDERS LEAN (this is the key)
-      bodyRotateZ: [0.18, 0.18],   // 👈 slow left body slant
-      headRotateZ: [0.28, 0.28],   // head leans a bit more than body
-      headRotateX: [0.05, 0.05],   // relaxed, not stiff
-      headRotateY: [0.08, 0.08],   // slight turn adds cuteness
+              // Soft shy face
+              mouthSmile: [0.35, 0.5],
+              browInnerUp: [0.35, 0.35],
+              eyeSquintLeft: [0.25, 0.25],
+              eyeSquintRight: [0.25, 0.25],
 
-      // Soft shy face
-      mouthSmile: [0.35, 0.5],
-      browInnerUp: [0.35, 0.35],
-      eyeSquintLeft: [0.25, 0.25],
-      eyeSquintRight: [0.25, 0.25],
+              // IMPORTANT: eyes open (cute, not scary)
+              eyesClosed: [0, 0]
+            }
+          }));
 
-      // IMPORTANT: eyes open (cute, not scary)
-      eyesClosed: [0, 0]
-    }
-  }));
+          // gentle eye contact
+          head.lookAtCamera(1000);
+        };
 
-  // gentle eye contact
-  head.lookAtCamera(1000);
-};
+        window.playWave = function() {
+          head.playGesture('handup', 3, false, 1000);
+          head.lookAtCamera(500);
+        };
 
+        window.playNod = function() {
+          head.animQueue.push(head.animFactory({
+            name: 'nod-head',
+            dt: [300, 300, 300, 300],
+            vs: {
+              headRotateX: [0.15, -0.05, 0.15, 0],
+              eyesRotateY: [0.1, -0.1, 0.1, 0]
+            }
+          }));
+          head.lookAtCamera(500);
+        };
 
+        window.playThumbsUp = function() {
+          head.playGesture('thumbup', 3, false, 1000);
+          head.lookAtCamera(500);
+        };
 
-window.playWave = function() {
-  head.playGesture('handup', 3, false, 1000);
-  head.lookAtCamera(500);
-};
+        window.playThinking = function() {
+          head.animQueue.push(head.animFactory({
+            name: 'thinking',
+            dt: [500, 1500, 500],
+            vs: {
+              headRotateZ: [0.1, 0.1, 0],
+              headRotateY: [0.15, 0.15, 0],
+              browDownLeft: [0.6, 0.6, 0],
+              eyeSquintLeft: [0.4, 0.4, 0],
+              gesture: [['index', 2, false], null]
+            }
+          }));
+          head.lookAtCamera(500);
+        };
 
-window.playNod = function() {
-  head.animQueue.push(head.animFactory({
-    name: 'nod-head',
-    dt: [300, 300, 300, 300],
-    vs: {
-      headRotateX: [0.15, -0.05, 0.15, 0],
-      eyesRotateY: [0.1, -0.1, 0.1, 0]
-    }
-  }));
-  head.lookAtCamera(500);
-};
+        window.playNamaste = function() {
+          head.playGesture('namaste', 3, false, 1000);
+          head.lookAtCamera(500);
+        };
 
-window.playThumbsUp = function() {
-  head.playGesture('thumbup', 3, false, 1000);
-  head.lookAtCamera(500);
-};
-
-window.playThinking = function() {
-  head.animQueue.push(head.animFactory({
-    name: 'thinking',
-    dt: [500, 1500, 500],
-    vs: {
-      headRotateZ: [0.1, 0.1, 0],
-      headRotateY: [0.15, 0.15, 0],
-      browDownLeft: [0.6, 0.6, 0],
-      eyeSquintLeft: [0.4, 0.4, 0],
-      gesture: [['index', 2, false], null]
-    }
-  }));
-  head.lookAtCamera(500);
-};
-
-window.playNamaste = function() {
-  head.playGesture('namaste', 3, false, 1000);
-  head.lookAtCamera(500);
-};
-
-window.playCelebrate = function() {
-  head.animQueue.push(head.animFactory({
-    name: 'celebrate',
-    dt: [300, 200, 300, 200, 300],
-    vs: {
-      headRotateZ: [-0.1, 0.1, -0.1, 0.1, 0],
-      browInnerUp: [0.8, 0.8, 0.8, 0.8, 0],
-      mouthSmile: [1, 1, 1, 1, 0],
-      eyeSquintLeft: [0.7, 0.7, 0.7, 0.7, 0],
-      eyeSquintRight: [0.7, 0.7, 0.7, 0.7, 0]
-    }
-  }));
-  head.lookAtCamera(500);
-};
-
+        window.playCelebrate = function() {
+          head.animQueue.push(head.animFactory({
+            name: 'celebrate',
+            dt: [300, 200, 300, 200, 300],
+            vs: {
+              headRotateZ: [-0.1, 0.1, -0.1, 0.1, 0],
+              browInnerUp: [0.8, 0.8, 0.8, 0.8, 0],
+              mouthSmile: [1, 1, 1, 1, 0],
+              eyeSquintLeft: [0.7, 0.7, 0.7, 0.7, 0],
+              eyeSquintRight: [0.7, 0.7, 0.7, 0.7, 0]
+            }
+          }));
+          head.lookAtCamera(500);
+        };
+        */
 
       } catch (error) {
         console.error("[ERROR] Avatar load failed:", error);
@@ -262,10 +258,10 @@ window.playCelebrate = function() {
 
         } catch (err) {
           console.error("[ERROR] Speech failed:", err);
-          alert("Voice failed: " + err.message);
+          nodeLoading.textContent = "Voice failed: " + err.message;
           nodeSpeak.disabled = false;
           nodeSpeak.value = "Speak";
-          nodeLoading.style.display = 'none';
+          nodeLoading.style.display = 'block';
         }
       });
     });
@@ -279,16 +275,16 @@ window.playCelebrate = function() {
     <input id="speak" type="button" value="Speak" />
   </div>
   <div id="loading"></div>
+  <!-- Animation buttons — disabled along with the JS functions above, kept for reference.
   <div id="animation-controls">
-  <button class="anim-btn" onclick="playShyRight()">😊 Shy</button>
-
-
-  <button class="anim-btn" onclick="playWave()">👋 Wave</button>
-  <button class="anim-btn" onclick="playNod()">🙂 Nod</button>
-  <button class="anim-btn" onclick="playThumbsUp()">👍 Thumbs Up</button>
-  <button class="anim-btn" onclick="playThinking()">🤔 Thinking</button>
-  <button class="anim-btn" onclick="playNamaste()">🙏 Namaste</button>
-  <button class="anim-btn" onclick="playCelebrate()">🎉 Celebrate</button>
-</div>
+    <button class="anim-btn" onclick="playShyRight()">😊 Shy</button>
+    <button class="anim-btn" onclick="playWave()">👋 Wave</button>
+    <button class="anim-btn" onclick="playNod()">🙂 Nod</button>
+    <button class="anim-btn" onclick="playThumbsUp()">👍 Thumbs Up</button>
+    <button class="anim-btn" onclick="playThinking()">🤔 Thinking</button>
+    <button class="anim-btn" onclick="playNamaste()">🙏 Namaste</button>
+    <button class="anim-btn" onclick="playCelebrate()">🎉 Celebrate</button>
+  </div>
+  -->
 </body>
 </html>
