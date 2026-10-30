@@ -49,10 +49,8 @@ export class AvatarAssistant {
         this.onSpeakingStart = onSpeakingStart;
         this.onSpeakingStop = onSpeakingStop;
 
-        console.log('📦 Using model URL:', this.modelURL);
 
         if (!this.deepgramApiKey) {
-            console.warn('⚠️ Warning: No Deepgram API key provided.');
         }
     }
 
@@ -61,7 +59,6 @@ export class AvatarAssistant {
     }
 
     onMouseClick(event, camera, scene) {
-        console.log("mouseClick");
         this.mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
         this.mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
         this.checkIntersection(camera, scene);
@@ -85,7 +82,6 @@ export class AvatarAssistant {
             recognition.interimResults = true;
 
             if (!this.isListening && !this.isSpeaking) {
-                console.log('Listening triggered');
                 
                 this.showListeningGesture();
                 
@@ -123,7 +119,6 @@ export class AvatarAssistant {
             }
         } else {
             this.isListening = false;
-            console.log("Speech recognition not supported");
         }
     }
 
@@ -183,7 +178,6 @@ export class AvatarAssistant {
     }
 
     async callGPT4o(prompt) {
-        console.log("User said:", prompt);
         let fakeResponse = "Hello! You said: " + prompt + ". I'm talking directly with Deepgram now! 🎤";
         
         if (prompt.toLowerCase().includes("hello")) {
@@ -197,7 +191,6 @@ export class AvatarAssistant {
 
     async speakText(text) {
         if (this.isSpeaking || this.isListening) {
-            console.warn('⚠️ Already speaking or listening');
             return;
         }
 
@@ -218,7 +211,6 @@ export class AvatarAssistant {
                 this.responseElement.textContent = '';
             }
 
-            console.log("🎤 Generating speech with Deepgram:", text);
 
             const response = await fetch("https://api.deepgram.com/v1/speak?model=aura-asteria-en", {
                 method: "POST",
@@ -243,7 +235,6 @@ export class AvatarAssistant {
             
             const audioBuffer = await this.head.audioCtx.decodeAudioData(arrayBuffer);
 
-            console.log(`✅ Audio received: ${audioBuffer.duration.toFixed(2)}s`);
 
             // ✅ Simple even distribution for better lip-sync
             const words = text.split(/\s+/).filter(w => w.length > 0);
@@ -276,7 +267,6 @@ export class AvatarAssistant {
             setTimeout(() => {
                 this.isSpeaking = false;
                 this.onSpeakingStop();
-                console.log("✅ Speech completed");
             }, durationMs + 200);
 
         } catch (error) {
@@ -337,7 +327,6 @@ export class AvatarAssistant {
         if (!this.defaultElement) return;
         
         if (document.getElementById('seren-controls')) {
-            console.warn('⚠️ Text input already exists');
             return;
         }
 
@@ -394,7 +383,6 @@ export class AvatarAssistant {
             const text = textInput.value.trim();
             if (!text || this.isSpeaking) return;
 
-            console.log('🗣️ Speaking text:', text);
 
             speakBtn.disabled = true;
             speakBtn.textContent = 'Speaking...';
@@ -422,7 +410,6 @@ export class AvatarAssistant {
         this.textInput = textInput;
         this.speakBtn = speakBtn;
         
-        console.log('✅ Text input created');
     }
 
     async loadAvatar() {
@@ -443,7 +430,6 @@ export class AvatarAssistant {
         // ✅ Clear any existing canvases
         const existingCanvas = nodeAvatar.querySelector('canvas');
         if (existingCanvas) {
-            console.warn('⚠️ Canvas already exists! Cleaning up...');
             existingCanvas.remove();
         }
 
@@ -462,7 +448,6 @@ export class AvatarAssistant {
         const nodeLoading = document.getElementById('loading');
         
         try {
-            console.log('🎭 Loading avatar from:', this.modelURL);
             
             await this.head.showAvatar({
                 url: this.modelURL,
@@ -476,7 +461,6 @@ export class AvatarAssistant {
                 }
             });
             
-            console.log('✅ Avatar loaded successfully!');
             this.head.start(); // REQUIRED
 
             // ✅ Setup raycaster only if click-to-talk enabled

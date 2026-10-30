@@ -1,3 +1,4 @@
+<!-- For local testing/demo purposes only — not production code. -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -66,14 +67,12 @@
     let audioResumed = false;
 
     document.addEventListener('DOMContentLoaded', async function() {
-      console.log("[INIT] Starting...");
 
       const nodeAvatar = document.getElementById('avatar');
       const nodeLoading = document.getElementById('loading');
       const nodeText = document.getElementById('text');
       const nodeSpeak = document.getElementById('speak');
 
-      console.log("[INIT] Creating TalkingHead...");
       head = new TalkingHead(nodeAvatar, {
         lipsyncModules: ["en"],
         cameraView: "upper"
@@ -82,16 +81,13 @@
       // Resume AudioContext on first click (fixes warning)
       document.body.addEventListener('click', () => {
         if (!audioResumed && head.audioCtx?.state === 'suspended') {
-          console.log("[AUDIO] Resuming AudioContext...");
           head.audioCtx.resume().then(() => {
             audioResumed = true;
-            console.log("[AUDIO] AudioContext is now RUNNING!");
           }).catch(err => console.error("[AUDIO] Resume failed:", err));
         }
       }, { once: true });
 
       // Load avatar
-      console.log("[INIT] Loading avatar...");
       nodeLoading.textContent = "Loading...";
       try {
         await head.showAvatar({
@@ -107,7 +103,6 @@
           }
         });
         nodeLoading.style.display = 'none';
-        console.log("[INIT] Avatar loaded! Starting idle animations...");
         head.start(); // Breathing, blinking, small movements forever
 
         // Animation functions
@@ -208,7 +203,6 @@ window.playCelebrate = function() {
         const text = nodeText.value.trim();
         if (!text) return;
 
-        console.log("[SPEAK] Button clicked. Text:", text);
 
         nodeSpeak.disabled = true;
         nodeSpeak.value = "Speaking...";
@@ -216,9 +210,9 @@ window.playCelebrate = function() {
         nodeLoading.style.display = 'block';
 
         try {
-          const DEEPGRAM_KEY = "0d78155ae08ce66fa32dcef7c2bb0cf519b8c670";
+          // TODO: for local testing only — put your own Deepgram API key here (or load it from env), never commit a real key.
+          const DEEPGRAM_KEY = "YOUR_DEEPGRAM_API_KEY";
 
-          console.log("[TTS] Calling Deepgram TTS...");
           const ttsRes = await fetch("https://api.deepgram.com/v1/speak?model=aura-asteria-en", {
             method: "POST",
             headers: {
@@ -234,10 +228,8 @@ window.playCelebrate = function() {
           }
 
           const arrayBuffer = await ttsRes.arrayBuffer();
-          console.log("[TTS] Audio received. Size:", arrayBuffer.byteLength, "bytes");
 
           // Decode for Web Audio (needed for speakAudio)
-          console.log("[AUDIO] Decoding audio buffer...");
           const audioBuffer = await head.audioCtx.decodeAudioData(arrayBuffer);
 
           // Fake timings for reliable lip-sync (since STT can be slow/unreliable)
@@ -259,12 +251,9 @@ window.playCelebrate = function() {
             time += step;
           });
 
-          console.log("[LIP] Using fake timings for lip-sync. Words:", fakeWords.length);
 
           // Play with lip-sync
-          console.log("[SPEAK] Starting playback with lip-sync...");
           head.speakAudio(fakeTimings, null, (word) => {
-            console.log("[WORD]", word);
           });
 
           nodeLoading.style.display = 'none';
